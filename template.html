@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>קרן ההשתלמות שלי</title>
-<meta name="claude:search" content="אפליקציה בעברית למעקב אחר קרן השתלמות: בחירת מסלולים ומשקלים, תשואות לפי תקופה, חשיפה למניות וסימולציה של שווי עתידי.">
+<title>מצפן ההון</title>
+<meta name="claude:search" content="לוח בעברית למעקב וניתוח של חיסכון והשקעות: קרנות השתלמות וקופות גמל, תשואות, חשיפה למניות, השוואות וסימולציה.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f3fb;--card:#fff;--ink:#1e1a3c;--mute:#655f85;--line:#e2ddf0;--brand:#5b3fd1;--gold:#ff7a59;--up:#147a4b;--down:#c0364a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -27,7 +27,7 @@ small{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}b.num{direct
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:20px}
 .by{display:table;margin-top:6px;padding:3px 12px;border-radius:99px;background:linear-gradient(90deg,#ff7a59,#ffb26b);color:#1e1650;font-size:.8rem;font-weight:700;letter-spacing:.06em;opacity:1}
 </style></head><body><main>
-<header><svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="לוגו"><circle cx="26" cy="26" r="24" fill="none" stroke="#ff9375" stroke-width="3"/><path d="M14 37V29h6v8zm9 0V23h6v14zm9 0V16h6v21z" fill="#fff"/><path d="M12 24L23 14l6 4 10-9" fill="none" stroke="#ff9375" stroke-width="3" stroke-linecap="round"/></svg><h1>קרן ההשתלמות שלי<span class="by" dir="ltr">Doron Davidovski</span></h1><div style="text-align:center"><small id="who" style="display:block;color:#fff;opacity:.85;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:auto"></small><button id="out" hidden style="color:#fff;background:transparent">יציאה</button></div></header>
+<header><svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="לוגו"><circle cx="26" cy="26" r="24" fill="none" stroke="#ff9375" stroke-width="3"/><path d="M14 37V29h6v8zm9 0V23h6v14zm9 0V16h6v21z" fill="#fff"/><path d="M12 24L23 14l6 4 10-9" fill="none" stroke="#ff9375" stroke-width="3" stroke-linecap="round"/></svg><h1>מצפן ההון<span class="by" dir="ltr">Doron Davidovski</span></h1></header>
 <div id="app"></div>
 <footer>© 2026 כל הזכויות שמורות לדורון דוידובסקי</footer></main>
 <script>
@@ -41,21 +41,7 @@ let user=null,data={mix:[],custom:[]},tab='mine';
 const all=()=>[...data.custom.map(c=>({...c,r:pad(c.r)})),...BASE.filter(b=>!data.custom.some(c=>c.id===b.id))];
 const track=id=>all().find(t=>t.id===id);
 const save=()=>set('data:'+user,data);
-async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h}}
-function login(){$('out').hidden=true;$('who').textContent='';$('app').innerHTML=`<section><h2>כניסה או הרשמה</h2>
-<div class="row"><input class="grow" id="u" placeholder="שם משתמש" autocomplete="username"></div>
-<div class="row"><input class="grow" id="p" type="password" placeholder="סיסמה (6 תווים לפחות)" autocomplete="current-password"></div>
-<label class="row"><input type="checkbox" id="keep">שמור את הסיסמה (כניסה אוטומטית במכשיר הזה)</label>
-<div class="row"><button class="go grow" id="in">כניסה</button><button class="grow" id="reg">הרשמה</button></div>
-<p id="msg" class="down" role="alert"></p><small>הנתונים נשמרים בדפדפן במכשיר הזה בלבד. אין שחזור סיסמה, ואין להשתמש בסיסמה של הבנק.</small></section>`;
-const act=async isNew=>{const u=$('u').value.trim(),p=$('p').value,say=t=>$('msg').textContent=t;
-if(!u||p.length<6)return say('יש להזין שם משתמש וסיסמה של 6 תווים לפחות');
-const h=await hash(u+'|'+p),old=get('user:'+u);
-if(isNew){if(old)return say('שם המשתמש כבר קיים. לחצו על כניסה');if(!set('user:'+u,h))return say('הדפדפן חוסם שמירה. אפשרו אחסון ונסו שוב')}else if(old!==h)return say('שם משתמש או סיסמה שגויים. משתמש חדש? לחצו על הרשמה');
-set('keep',$('keep').checked?{u,h}:null);ap=1;enter(u)};
-$('in').onclick=()=>act(false);$('reg').onclick=()=>act(true);$('p').onkeydown=e=>{if(e.key==='Enter')act(false)}}
-function enter(u){user=u;data=get('data:'+u)||{mix:[{id:'456',w:100}],custom:[]};$('out').hidden=false;$('who').textContent=u;tab='mine';render()}
-$('out').onclick=()=>{set('keep',null);user=null;login()};
+function enter(){user='local';data=get('data:'+user)||{mix:[{id:'456',w:100}],custom:[]};tab='mine';render()}
 function render(){$('app').innerHTML=`<nav>${[['mine','האזור האישי','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],['ret','תשואות','<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>'],['sim','סימולציה','<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'],['cmp','השוואות','<path d="M12 3v18M7 21h10M4 7h16M4 7l-2 6h5zM20 7l-2 6h5z"/>'],['ana','ניתוח תשואות','<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 13v-2M11 13V8M14 13v-3"/>']].map(([k,l,ic])=>`<button data-t="${k}" class="${k===tab?'on':''}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto 4px">${ic}</svg>${l}</button>`).join('')}</nav><div id="view"></div>`;
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});({mine,ret,sim,cmp,ana})[tab]()}
 const total=()=>data.mix.reduce((s,m)=>s+m.w,0);
@@ -122,5 +108,5 @@ const top=Object.values(peers).flat();
 const sec=(title,f)=>{const l=top.filter(x=>f(x.g)).sort((a,b)=>b.c-a.c).slice(0,6);return `<section><h2>${title}</h2>${l.map((x,i)=>`<div class="item"><span>${i+1}. ${esc(x.t.name)} <small>${esc(x.t.id)}${x.g==='כללי'?'':' · '+esc(x.g)}</small></span>${pct(x.c)}</div>`).join('')||'<small>אין נתונים לתקופה זו.</small>'}</section>`};
 $('aout').innerHTML=sec('מסלולים כלליים',g=>g==='כללי')+sec('מסלולים מנייתיים',g=>EQ.includes(g))+sec('כל היתר',g=>g!=='כללי'&&!EQ.includes(g))+`<section><small>6 התשואות הגבוהות בכל קטגוריה, בקרנות השתלמות הפתוחות לכלל הציבור. תקופה: ${MONTHS[60-ap]} עד ${MONTHS[59]}, ברוטו לפני דמי ניהול.<br><br><b>הבהרה: כל המוצג אינו מהווה ייעוץ או שיווק פנסיוני או השקעות, ואינו תחליף לייעוץ מקצועי המתחשב בנתונים ובצרכים של כל אדם. תשואות עבר אינן מבטיחות תשואות עתידיות.</b></small></section>`};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ap=+b.dataset.n;show()});show()}
-const k=get('keep');k&&get('user:'+k.u)===k.h?enter(k.u):login();
+enter();
 </script></body></html>
