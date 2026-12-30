@@ -93,7 +93,7 @@ def build(rows, template):
              f"data.custom.map(c=>({{...c,r:pad([...c.r,...Array(Math.max(0,{end}-(c.end??{2026*12+10}))).fill(null)])}}))")
     h = swap(h, r"data\.custom\.push\(\{id,", f"data.custom.push({{end:{end},id,")
     # מסלול שנסגר לא יפיל את האפליקציה
-    h = swap(h, r"\$\('out'\)\.hidden=false;", "data.mix=data.mix.filter(m=>track(m.id));$('out').hidden=false;")
+    h = swap(h, r"tab='mine';render\(\)\}", "data.mix=data.mix.filter(m=>track(m.id));tab='mine';render()}")
     return h, len(funds), label(end)
 
 if __name__ == "__main__":
